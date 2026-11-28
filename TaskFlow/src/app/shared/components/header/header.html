@@ -1,0 +1,62 @@
+<header class="tf-header sticky top-0 z-40 backdrop-blur-xl">
+  <div class="max-w-[92rem] mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 sm:py-0 flex flex-wrap items-center justify-between gap-3">
+    <!-- Marque éditoriale -->
+    <div class="flex items-center gap-3 select-none">
+      <div class="relative w-9 h-9 rounded-lg bg-zinc-900 text-white flex items-center justify-center shadow-xs">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-orange-500 ring-2 ring-white"></span>
+      </div>
+      <div class="flex items-baseline gap-2">
+        <h1 class="tf-ink text-lg font-extrabold tracking-tight leading-none">
+          {{ title() }}
+        </h1>
+        <span class="font-mono text-[10px] font-semibold uppercase tracking-widest tf-ink-3 hidden sm:inline">
+          workspace
+        </span>
+      </div>
+    </div>
+
+    <!-- Navigation centrale (Par tâche / Par user) -->
+    <app-view-toggle
+      [currentView]="currentView()"
+      (viewChange)="onViewChange($event)"
+    />
+
+    <!-- Actions rapides : Favoris (count()) + Thème -->
+    <div class="flex items-center gap-2">
+      <!-- Partie 3.3 : Favoris (count()) depuis FavoritesService -->
+      <button
+        type="button"
+        (click)="onToggleFavoritesFilter()"
+        title="Filtrer les projets favoris"
+        class="header-favorites-badge inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer select-none"
+        [class.tf-btn-active]="favoritesFilterActive() || favoritesService.count() > 0"
+        [class.tf-btn-ghost]="!favoritesFilterActive() && favoritesService.count() === 0"
+      >
+        <span class="text-sm leading-none">{{ favoritesService.count() > 0 ? '★' : '☆' }}</span>
+        <span class="tabular-nums">Favoris ({{ favoritesService.count() }})</span>
+      </button>
+
+      <!-- Bonus 2 : Bouton thème Clair / Sombre -->
+      <button
+        type="button"
+        (click)="onToggleTheme()"
+        [attr.aria-label]="themeService.isDark() ? 'Passer au thème clair' : 'Passer au thème sombre'"
+        [title]="themeService.isDark() ? 'Passer au thème clair' : 'Passer au thème sombre'"
+        class="theme-toggle-btn tf-btn-ghost inline-flex items-center justify-center w-8.5 h-8.5 rounded-lg cursor-pointer"
+      >
+        @if (themeService.isDark()) {
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        } @else {
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        }
+      </button>
+    </div>
+  </div>
+</header>

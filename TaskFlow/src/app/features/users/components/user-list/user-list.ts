@@ -1,5 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ProjectService } from '../../../../core/services/project.service';
 import { UserService } from '../../../../core/services/user.service';
@@ -9,7 +15,6 @@ import {
   ProjectTaskDeleteEvent,
   ProjectTaskStatusChangeEvent,
 } from '../../../projects/components/project-card/project-card';
-import { Project } from '../../../projects/models/project.model';
 import { User } from '../../models/user.model';
 import { UserCard } from '../user-card/user-card';
 
@@ -21,13 +26,24 @@ import { UserCard } from '../user-card/user-card';
   styleUrl: './user-list.css',
 })
 export class UserList implements OnInit {
-  // Services injectés
+  // Services injectés (singletons providedIn: 'root')
   private readonly userService = inject(UserService);
   private readonly projectService = inject(ProjectService);
 
-  // Signaux de données
-  readonly users = signal<User[]>([]);
-  readonly projects = signal<Project[]>([]);
+  // Partie 1.3 : Identifiant du singleton ProjectService (doit être identique à ProjectList)
+  readonly projectServiceId: string = this.projectService.instanceId;
+  readonly userServiceId: string = this.userService.instanceId;
+
+  // Partie 1.4 & 2.7 : État partagé et signaux loading/error directement lus depuis les services singletons
+  readonly users = this.userService.users;
+  readonly projects = this.projectService.projects;
+  readonly loading = computed(
+    () => this.userService.loading() || this.projectService.loading()
+  );
+  readonly error = computed(
+    () => this.userService.error() || this.projectService.error()
+  );
+
   readonly searchTerm = signal<string>('');
   readonly selectedUser = signal<User | null>(null);
 
@@ -59,16 +75,18 @@ export class UserList implements OnInit {
     });
   });
 
-  ngOnInit(): void {
-    // Récupération des utilisateurs
-    this.userService.getUsers().subscribe((users) => {
-      this.users.set(users);
-    });
+  constructor() {
+    console.log('[UserList] ID ProjectService injecté :', this.projectServiceId);
+  }
 
-    // Récupération des projets (pour les tâches assignées)
-    this.projectService.getProjects().subscribe((projects) => {
-      this.projects.set(projects);
-    });
+  ngOnInit(): void {
+    this.userService.loadUsers();
+    this.projectService.loadProjects();
+  }
+
+  retryLoad(): void {
+    this.userService.loadUsers(true);
+    this.projectService.loadProjects(true);
   }
 
   // Communication avec UserCard via output
@@ -81,37 +99,17 @@ export class UserList implements OnInit {
     this.activeFilter.set(filter);
   }
 
-  // Mise à jour immuable du statut d'une tâche depuis la vue "Par user"
+  // Mise à jour immuable du statut d'une tâche depuis la vue "Par user" via le service partagé
   onTaskStatusChange(event: ProjectTaskStatusChangeEvent): void {
-    this.projects.update((currentProjects) =>
-      currentProjects.map((project) => {
-        if (project.id !== event.projectId) {
-          return project;
-        }
-        return {
-          ...project,
-          tasks: project.tasks.map((task) =>
-            task.id === event.taskId ? { ...task, status: event.newStatus } : task
-          ),
-        };
-      })
+    this.projectService.updateTaskStatus(
+      event.projectId,
+      event.taskId,
+      event.newStatus
     );
-    this.projectService.syncProjects?.(this.projects());
   }
 
-  // Suppression immuable d'une tâche depuis la vue "Par user"
+  // Suppression immuable d'une tâche depuis la vue "Par user" via le service partagé
   onTaskDelete(event: ProjectTaskDeleteEvent): void {
-    this.projects.update((currentProjects) =>
-      currentProjects.map((project) => {
-        if (project.id !== event.projectId) {
-          return project;
-        }
-        return {
-          ...project,
-          tasks: project.tasks.filter((t) => t.id !== event.taskId),
-        };
-      })
-    );
-    this.projectService.syncProjects?.(this.projects());
+    this.projectService.deleteTask(event.projectId, event.taskId);
   }
 }

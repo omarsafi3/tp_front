@@ -56,7 +56,7 @@ export class UserCard {
 
     for (const project of allProjects) {
       const userTasksInProject = project.tasks.filter(
-        (task) => task.assigneeId === currentUserId
+        (task) => Number(task.assigneeId) === Number(currentUserId)
       );
       if (userTasksInProject.length > 0) {
         groups.push({

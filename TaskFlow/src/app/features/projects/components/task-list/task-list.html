@@ -1,42 +1,32 @@
-<div class="task-list space-y-2.5">
-  <!-- Bonus 7.2 : Filtre de statut des tâches (Toutes, En cours, Terminé) -->
+<div class="task-list flex flex-col gap-3">
   @if (tasks().length > 0) {
-    <div class="flex items-center justify-between gap-2 pb-1">
-      <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400 shrink-0">Vue</span>
-      <div class="inline-flex p-0.5 rounded-xl bg-slate-100/95 border border-slate-200/75 text-[10px] font-bold">
+    <div class="flex items-center justify-between gap-2 pb-1.5">
+      <span class="font-mono text-[9.5px] uppercase tracking-widest tf-ink-3 shrink-0">Filtre</span>
+      <div class="tf-inset inline-flex p-0.5 rounded-lg text-[10px] font-semibold">
         <button
           type="button"
           (click)="setTaskFilter('Toutes')"
-          class="filter-btn-all px-2.5 py-1 rounded-lg transition-all cursor-pointer"
-          [class.bg-white]="taskFilter() === 'Toutes'"
-          [class.text-slate-900]="taskFilter() === 'Toutes'"
-          [class.shadow-2xs]="taskFilter() === 'Toutes'"
-          [class.text-slate-500]="taskFilter() !== 'Toutes'"
-          [class.hover:text-slate-700]="taskFilter() !== 'Toutes'"
+          class="filter-btn-all px-2.5 py-1 rounded-md transition-all cursor-pointer"
+          [class.tf-pill-active]="taskFilter() === 'Toutes'"
+          [class.tf-ink-2]="taskFilter() !== 'Toutes'"
         >
           Toutes
         </button>
         <button
           type="button"
           (click)="setTaskFilter('En cours')"
-          class="filter-btn-in-progress px-2.5 py-1 rounded-lg transition-all cursor-pointer"
-          [class.bg-white]="taskFilter() === 'En cours'"
-          [class.text-blue-700]="taskFilter() === 'En cours'"
-          [class.shadow-2xs]="taskFilter() === 'En cours'"
-          [class.text-slate-500]="taskFilter() !== 'En cours'"
-          [class.hover:text-slate-700]="taskFilter() !== 'En cours'"
+          class="filter-btn-in-progress px-2.5 py-1 rounded-md transition-all cursor-pointer"
+          [class.tf-pill-active]="taskFilter() === 'En cours'"
+          [class.tf-ink-2]="taskFilter() !== 'En cours'"
         >
           En cours
         </button>
         <button
           type="button"
           (click)="setTaskFilter('Terminé')"
-          class="filter-btn-done px-2.5 py-1 rounded-lg transition-all cursor-pointer"
-          [class.bg-white]="taskFilter() === 'Terminé'"
-          [class.text-emerald-700]="taskFilter() === 'Terminé'"
-          [class.shadow-2xs]="taskFilter() === 'Terminé'"
-          [class.text-slate-500]="taskFilter() !== 'Terminé'"
-          [class.hover:text-slate-700]="taskFilter() !== 'Terminé'"
+          class="filter-btn-done px-2.5 py-1 rounded-md transition-all cursor-pointer"
+          [class.tf-pill-active]="taskFilter() === 'Terminé'"
+          [class.tf-ink-2]="taskFilter() !== 'Terminé'"
         >
           Terminées
         </button>
@@ -44,11 +34,9 @@
     </div>
   }
 
-  <!-- Partie 2.2 & 2.3 : @for avec track task.id et filteredTasks() -->
   @for (task of filteredTasks(); track task.id) {
-    <!-- Partie 2.1, 2.2 & 2.5 : Utilisation de TaskItem avec property binding [task] et [showAssignee] -->
-    <!-- Bonus 7.1 : Écoute de l'événement (taskDelete) -->
     <app-task-item
+      class="block"
       [task]="task"
       [showAssignee]="showAssignee()"
       [assigneeName]="getAssigneeName(task.assigneeId)"
@@ -56,7 +44,7 @@
       (taskDelete)="onTaskDelete(task.id)"
     />
   } @empty {
-    <div class="text-xs text-slate-400 font-medium py-5 px-3 text-center bg-slate-50/75 rounded-2xl border border-dashed border-slate-200/90 space-y-1.5">
+    <div class="tf-panel text-xs tf-ink-3 font-medium py-5 px-4 text-center rounded-xl border-dashed space-y-1.5">
       <p>
         @if (taskFilter() === 'Toutes') {
           Aucune tâche
@@ -68,9 +56,9 @@
         <button
           type="button"
           (click)="setTaskFilter('Toutes')"
-          class="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 underline underline-offset-2 cursor-pointer"
+          class="text-[11px] font-semibold text-orange-600 hover:underline underline-offset-2 cursor-pointer"
         >
-          Afficher toutes les tâches
+          Afficher toutes
         </button>
       }
     </div>

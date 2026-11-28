@@ -26,19 +26,11 @@ import { TaskStatusBadge } from '../../../../shared/components/task-status-badge
   styleUrl: './task-item.css',
 })
 export class TaskItem {
-  // Entrée obligatoire task avec l'API moderne input()
   readonly task = input.required<Task>();
-
-  // Entrée optionnelle pour afficher ou masquer l'assigné (Partie 2.4 & 2.5)
   readonly showAssignee = input<boolean>(true);
-
-  // Nom de l'assigné passé depuis le parent (Partie 5.2 : pas d'appel de service dans TaskItem)
   readonly assigneeName = input<string>();
 
-  // Événement taskStatusChange déclaré avec l'API moderne output()
   readonly taskStatusChange = output<TaskStatus>();
-
-  // Bonus 7.1 : Événement taskDelete émis lors du clic sur le bouton Supprimer
   readonly taskDelete = output<number>();
 
   readonly resolvedAssigneeName = computed<string>(() => {
@@ -46,10 +38,6 @@ export class TaskItem {
     return provided ? provided : 'Non assigné';
   });
 
-  /**
-   * Fait évoluer le statut selon le cycle :
-   * En attente -> En cours -> Terminé -> En attente
-   */
   getNextStatus(current: TaskStatus): TaskStatus {
     switch (current) {
       case 'En attente':
@@ -62,24 +50,15 @@ export class TaskItem {
     }
   }
 
-  /**
-   * Méthode appelée au clic sur le bouton de statut
-   */
   changeStatus(): void {
     const nextStatus = this.getNextStatus(this.task().status);
     this.taskStatusChange.emit(nextStatus);
   }
 
-  /**
-   * Bonus 7.1 : Méthode appelée au clic sur le bouton Supprimer
-   */
   deleteTask(): void {
     this.taskDelete.emit(this.task().id);
   }
 
-  /**
-   * Classes Tailwind pour la bordure latérale selon le statut
-   */
   getTaskStatusBorderClass(status: TaskStatus): string {
     switch (status) {
       case 'Terminé':
@@ -92,9 +71,6 @@ export class TaskItem {
     }
   }
 
-  /**
-   * Classes Tailwind pour le badge de statut
-   */
   getStatusBadgeClass(status: TaskStatus): string {
     switch (status) {
       case 'Terminé':
@@ -107,24 +83,18 @@ export class TaskItem {
     }
   }
 
-  /**
-   * Classes Tailwind pour le badge de priorité
-   */
   getPriorityBadgeClass(priority: TaskPriority): string {
     switch (priority) {
       case 'Haute':
-        return 'bg-rose-100 text-rose-700 border-rose-200';
+        return 'bg-rose-100 text-rose-700 border-rose-200 tf-badge-rose';
       case 'Moyenne':
-        return 'bg-orange-100 text-orange-700 border-orange-200';
+        return 'bg-orange-100 text-orange-700 border-orange-200 tf-badge-amber';
       case 'Basse':
       default:
-        return 'bg-slate-100 text-slate-600 border-slate-200';
+        return 'bg-slate-100 text-slate-600 border-slate-200 tf-badge-neutral';
     }
   }
 
-  /**
-   * Partie 6.3 : Utilisation de ngStyle pour afficher une indication visuelle de l'avancement
-   */
   getStatusProgressStyle(): { width: string; backgroundColor: string } {
     switch (this.task().status) {
       case 'Terminé':

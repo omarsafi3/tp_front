@@ -1,7 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  OnInit,
+  output,
+  signal,
+} from '@angular/core';
 import { UserService } from '../../../../core/services/user.service';
-import { User } from '../../../users/models/user.model';
 import { Task, TaskStatus } from '../../models/task.model';
 import { TaskItem } from '../task-item/task-item';
 
@@ -41,8 +48,8 @@ export class TaskList implements OnInit {
   // Bonus 7.2 : Filtre de statut des tâches
   readonly taskFilter = signal<TaskFilter>('Toutes');
 
-  // Liste des utilisateurs pour afficher le nom de l'assigné
-  readonly users = signal<User[]>([]);
+  // Liste partagée des utilisateurs provenant du service singleton
+  readonly users = this.userService.users;
 
   // Tâches filtrées selon le filtre sélectionné (Toutes, En cours, Terminé)
   readonly filteredTasks = computed<Task[]>(() => {
@@ -55,15 +62,11 @@ export class TaskList implements OnInit {
   });
 
   ngOnInit(): void {
-    this.userService.getUsers().subscribe((users) => {
-      this.users.set(users);
-    });
+    this.userService.loadUsers();
   }
 
   getAssigneeName(assigneeId?: number): string {
-    if (!assigneeId) return 'Non assigné';
-    const user = this.users().find((u) => u.id === assigneeId);
-    return user ? user.name : 'Non assigné';
+    return this.userService.getUserNameById(assigneeId);
   }
 
   setTaskFilter(filter: TaskFilter): void {

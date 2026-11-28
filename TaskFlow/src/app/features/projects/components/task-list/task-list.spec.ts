@@ -1,12 +1,19 @@
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { TaskList, TaskStatusChangeEvent } from './task-list';
-import { TaskItem } from '../task-item/task-item';
+import { USERS } from '../../../users/data/users.data';
 import { Task } from '../../models/task.model';
+import { TaskItem } from '../task-item/task-item';
+import { TaskList, TaskStatusChangeEvent } from './task-list';
 
 describe('TaskList', () => {
   let component: TaskList;
   let fixture: ComponentFixture<TaskList>;
+  let httpMock: HttpTestingController;
 
   const mockTasks: Task[] = [
     {
@@ -29,12 +36,22 @@ describe('TaskList', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TaskList],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
+    httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(TaskList);
     fixture.componentRef.setInput('tasks', []);
     component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    httpMock.expectOne('http://localhost:3000/users').flush(USERS);
+    fixture.detectChanges();
     await fixture.whenStable();
+  });
+
+  afterEach(() => {
+    httpMock.match(() => true).forEach((req) => req.flush([]));
   });
 
   it('should create', () => {
@@ -81,7 +98,6 @@ describe('TaskList', () => {
     const taskItems = fixture.debugElement.queryAll(By.directive(TaskItem));
     const firstTaskItem: TaskItem = taskItems[0].componentInstance;
 
-    // Simulate taskStatusChange output from first TaskItem
     firstTaskItem.taskStatusChange.emit('En attente');
 
     expect(emittedEvent).toEqual({
@@ -117,15 +133,12 @@ describe('TaskList', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    // Default 'Toutes'
     expect(component.filteredTasks().length).toBe(2);
 
-    // Filter 'Terminé'
     component.setTaskFilter('Terminé');
     expect(component.filteredTasks().length).toBe(1);
     expect(component.filteredTasks()[0].id).toBe(1);
 
-    // Filter 'En cours'
     component.setTaskFilter('En cours');
     expect(component.filteredTasks().length).toBe(1);
     expect(component.filteredTasks()[0].id).toBe(2);

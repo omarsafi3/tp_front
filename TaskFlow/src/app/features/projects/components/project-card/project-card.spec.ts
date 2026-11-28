@@ -1,10 +1,15 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { FavoritesService } from '../../../../core/services/favorites.service';
 import { ProjectCard, ProjectTaskStatusChangeEvent } from './project-card';
 import { Project } from '../../models/project.model';
 
 describe('ProjectCard', () => {
   let component: ProjectCard;
   let fixture: ComponentFixture<ProjectCard>;
+  let favoritesService: FavoritesService;
 
   const mockProject: Project = {
     id: 42,
@@ -30,11 +35,14 @@ describe('ProjectCard', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProjectCard],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
+    favoritesService = TestBed.inject(FavoritesService);
     fixture = TestBed.createComponent(ProjectCard);
     fixture.componentRef.setInput('project', mockProject);
     component = fixture.componentInstance;
+    fixture.detectChanges();
     await fixture.whenStable();
   });
 
@@ -130,5 +138,36 @@ describe('ProjectCard', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const heading = compiled.querySelector('h3');
     expect(heading?.textContent?.trim()).toBe('MIGRATION BASE DE DO...');
+  });
+
+  it('should toggle favorite status ★ / ☆ and call FavoritesService.toggle()', () => {
+    const favBtn = fixture.debugElement.query(By.css('.favorite-btn'));
+    expect(favBtn).toBeTruthy();
+    expect((favBtn.nativeElement as HTMLElement).textContent?.trim()).toBe('☆');
+
+    favBtn.nativeElement.click();
+    fixture.detectChanges();
+
+    expect(favoritesService.isFavorite(42)).toBe(true);
+    expect((favBtn.nativeElement as HTMLElement).textContent?.trim()).toBe('★');
+
+    favBtn.nativeElement.click();
+    fixture.detectChanges();
+
+    expect(favoritesService.isFavorite(42)).toBe(false);
+    expect((favBtn.nativeElement as HTMLElement).textContent?.trim()).toBe('☆');
+  });
+
+  it('should emit projectDelete when clicking the project delete button', () => {
+    let deletedProjectId: number | null = null;
+    component.projectDelete.subscribe((id) => {
+      deletedProjectId = id;
+    });
+
+    const delBtn = fixture.debugElement.query(By.css('.project-delete-btn'));
+    expect(delBtn).toBeTruthy();
+    delBtn.nativeElement.click();
+
+    expect(deletedProjectId).toBe(42);
   });
 });

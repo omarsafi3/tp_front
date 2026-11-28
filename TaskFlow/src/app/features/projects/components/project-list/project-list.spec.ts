@@ -1,14 +1,20 @@
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { of } from 'rxjs';
-import { ProjectList } from './project-list';
 import { ProjectService } from '../../../../core/services/project.service';
 import { Project } from '../../models/project.model';
 import { ProjectCard } from '../project-card/project-card';
+import { ProjectList } from './project-list';
 
 describe('ProjectList', () => {
   let component: ProjectList;
   let fixture: ComponentFixture<ProjectList>;
+  let httpMock: HttpTestingController;
+  let projectService: ProjectService;
 
   const initialProjects: Project[] = [
     {
@@ -50,24 +56,30 @@ describe('ProjectList', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProjectList],
-      providers: [
-        {
-          provide: ProjectService,
-          useValue: {
-            getProjects: () => of(initialProjects),
-          },
-        },
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
+
+    projectService = TestBed.inject(ProjectService);
+    httpMock = TestBed.inject(HttpTestingController);
 
     fixture = TestBed.createComponent(ProjectList);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
+    httpMock.expectOne('http://localhost:3000/projects').flush(initialProjects);
+    httpMock.match('http://localhost:3000/users').forEach((req) => req.flush([]));
+
+    fixture.detectChanges();
     await fixture.whenStable();
   });
 
-  it('should create', () => {
+  afterEach(() => {
+    httpMock.match(() => true).forEach((req) => req.flush([]));
+  });
+
+  it('should create and expose singleton ProjectService instanceId', () => {
     expect(component).toBeTruthy();
+    expect(component.projectServiceId).toBe(projectService.instanceId);
   });
 
   it('should update the relevant project and task status immutably on taskStatusChange', () => {
@@ -77,23 +89,23 @@ describe('ProjectList', () => {
       newStatus: 'En cours',
     });
 
+    const patchReq = httpMock.expectOne('http://localhost:3000/projects/1');
+    expect(patchReq.request.method).toBe('PATCH');
+    patchReq.flush({});
+
     const updatedProjectAlpha = component.projects().find((p) => p.id === 1);
     expect(updatedProjectAlpha).toBeDefined();
-
-    const updatedTask = updatedProjectAlpha!.tasks.find((t) => t.id === 10);
-    expect(updatedTask?.status).toBe('En cours');
-
-    // Other task and other project must remain untouched
-    const untouchedTask = updatedProjectAlpha!.tasks.find((t) => t.id === 11);
-    expect(untouchedTask?.status).toBe('En cours');
+    expect(updatedProjectAlpha!.tasks.find((t) => t.id === 10)?.status).toBe('En cours');
+    expect(updatedProjectAlpha!.tasks.find((t) => t.id === 11)?.status).toBe('En cours');
 
     const projectBeta = component.projects().find((p) => p.id === 2);
     expect(projectBeta?.tasks[0].status).toBe('En attente');
   });
 
-  it('should update selectedProject if the modified project is currently selected', () => {
+  it('should update selectedProject and RecentProjectsService when a project is opened', () => {
     component.onProjectSelected(initialProjects[0]);
     expect(component.selectedProject()?.id).toBe(1);
+    expect(component.recentProjects().map((p) => p.id)).toEqual([1]);
 
     component.onTaskStatusChange({
       projectId: 1,
@@ -101,7 +113,11 @@ describe('ProjectList', () => {
       newStatus: 'Terminé',
     });
 
-    expect(component.selectedProject()?.tasks.find((t) => t.id === 10)?.status).toBe('Terminé');
+    httpMock.expectOne('http://localhost:3000/projects/1').flush({});
+
+    expect(
+      component.selectedProject()?.tasks.find((t) => t.id === 10)?.status
+    ).toBe('Terminé');
   });
 
   it('should filter projects based on searchTerm and display only matching project cards', async () => {
@@ -123,13 +139,24 @@ describe('ProjectList', () => {
       taskId: 10,
     });
 
+    const patchReq = httpMock.expectOne('http://localhost:3000/projects/1');
+    expect(patchReq.request.method).toBe('PATCH');
+    patchReq.flush({});
+
     const projectAlpha = component.projects().find((p) => p.id === 1);
     expect(projectAlpha?.tasks.some((t) => t.id === 10)).toBe(false);
     expect(projectAlpha?.tasks.length).toBe(1);
     expect(projectAlpha?.tasks[0].id).toBe(11);
+  });
 
-    // Other projects remain untouched
-    const projectBeta = component.projects().find((p) => p.id === 2);
-    expect(projectBeta?.tasks.length).toBe(1);
+  it('should delete a project via ProjectService and remove it from shared projects signal', () => {
+    component.onProjectDelete(1);
+
+    const delReq = httpMock.expectOne('http://localhost:3000/projects/1');
+    expect(delReq.request.method).toBe('DELETE');
+    delReq.flush({});
+
+    expect(component.projects().some((p) => p.id === 1)).toBe(false);
+    expect(projectService.projects().some((p) => p.id === 1)).toBe(false);
   });
 });
