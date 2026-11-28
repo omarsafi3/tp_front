@@ -12,9 +12,6 @@ import {
   standalone: true,
 })
 export class TooltipDirective implements OnDestroy {
-  /**
-   * Texte complet à afficher dans l'infobulle au survol
-   */
   @Input('appTooltip') tooltipText = '';
 
   private tooltipElement: HTMLElement | null = null;
@@ -42,25 +39,21 @@ export class TooltipDirective implements OnDestroy {
   }
 
   private createTooltip(): void {
-    // S'assurer que l'élément hôte est en position relative et élevé au-dessus des frères
     this.renderer.setStyle(this.el.nativeElement, 'position', 'relative');
     this.renderer.setStyle(this.el.nativeElement, 'z-index', '100');
 
-    // 1. Création de l'élément bulle <span> avec Renderer2
     this.tooltipElement = this.renderer.createElement('span');
 
-    // 2. Création du nœud texte avec Renderer2 (sans innerHTML)
     const textNode = this.renderer.createText(this.tooltipText);
     this.renderer.appendChild(this.tooltipElement, textNode);
 
-    // 3. Classes Tailwind pour une infobulle moderne, contrastée et jamais rognée
     const classes = [
       'app-tooltip-bubble',
       'absolute',
       'z-50',
       'left-0',
       'top-full',
-      'mt-2',
+      'mt-1.5',
       'px-3',
       'py-2',
       'text-[11px]',
@@ -68,24 +61,22 @@ export class TooltipDirective implements OnDestroy {
       'normal-case',
       'tracking-normal',
       'leading-relaxed',
-      'text-slate-100',
-      'bg-slate-900/95',
-      'backdrop-blur-md',
-      'rounded-xl',
+      'text-zinc-100',
+      'bg-zinc-900',
+      'rounded-lg',
       'shadow-xl',
       'pointer-events-none',
       'whitespace-normal',
       'break-words',
       'w-64',
-      'max-w-[270px]',
+      'max-w-[260px]',
       'border',
-      'border-slate-700/80',
+      'border-zinc-700',
     ];
     for (const cls of classes) {
       this.renderer.addClass(this.tooltipElement, cls);
     }
 
-    // 4. Ajout de la bulle à l'élément hôte avec Renderer2
     this.renderer.appendChild(this.el.nativeElement, this.tooltipElement);
   }
 

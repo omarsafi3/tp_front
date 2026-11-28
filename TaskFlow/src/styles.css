@@ -1,10 +1,50 @@
-/* Global Design System & Tailwind v4 Configuration */
+/* TaskFlow — Swiss Editorial & Obsidian Design System (Tailwind v4) */
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'Segoe UI Variable Display', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Segoe UI Variable Display', 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  --tf-canvas: #f5f4f0;
+  --tf-surface: #ffffff;
+  --tf-surface-2: #faf9f6;
+  --tf-surface-3: #f1efe9;
+  --tf-border: #e5e2da;
+  --tf-border-strong: #d4d0c5;
+  --tf-ink: #18181b;
+  --tf-ink-2: #52525b;
+  --tf-ink-3: #71717a;
+  --tf-accent: #ea580c;
+  --tf-accent-soft: #fff7ed;
+  --tf-accent-border: #fed7aa;
+  --tf-cta-bg: #18181b;
+  --tf-cta-hover: #ea580c;
+  --tf-cta-text: #ffffff;
+  --tf-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+  --tf-shadow-hover: 0 10px 28px -10px rgba(24, 24, 27, 0.12), 0 2px 6px rgba(24, 24, 27, 0.04);
+}
+
+html.dark {
+  --tf-canvas: #0c0c0e;
+  --tf-surface: #141417;
+  --tf-surface-2: #1a1a1f;
+  --tf-surface-3: #222228;
+  --tf-border: #27272d;
+  --tf-border-strong: #3a3a44;
+  --tf-ink: #fafafa;
+  --tf-ink-2: #a1a1aa;
+  --tf-ink-3: #71717a;
+  --tf-accent: #fb923c;
+  --tf-accent-soft: rgba(234, 88, 12, 0.14);
+  --tf-accent-border: rgba(251, 146, 60, 0.35);
+  --tf-cta-bg: #fafafa;
+  --tf-cta-hover: #fb923c;
+  --tf-cta-text: #09090b;
+  --tf-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --tf-shadow-hover: 0 14px 32px -10px rgba(0, 0, 0, 0.65);
 }
 
 @layer base {
@@ -16,43 +56,196 @@
   body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: var(--tf-canvas);
+    color: var(--tf-ink);
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
   }
 
-  /* Custom Refined Scrollbar */
   ::-webkit-scrollbar {
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: var(--tf-border-strong);
     border-radius: 9999px;
-    border: 2px solid transparent;
-    background-clip: content-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
-    border: 2px solid transparent;
-    background-clip: content-box;
+    background: var(--tf-ink-3);
   }
 }
 
-/* Subtle architectural grid background */
-.bg-workspace-grid {
-  background-size: 24px 24px;
-  background-image: radial-gradient(circle, rgba(148, 163, 184, 0.28) 1px, transparent 1px);
+/* Placed in @layer components so Tailwind @layer utilities always win cascade precedence */
+@layer components {
+  .tf-canvas {
+    background-color: var(--tf-canvas);
+    color: var(--tf-ink);
+  }
+
+  .tf-header {
+    background-color: color-mix(in srgb, var(--tf-surface) 88%, transparent);
+    border-bottom: 1px solid var(--tf-border);
+  }
+
+  .tf-card {
+    background-color: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    box-shadow: var(--tf-shadow);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .tf-card:hover {
+    border-color: var(--tf-border-strong);
+    box-shadow: var(--tf-shadow-hover);
+    transform: translateY(-2px);
+  }
+
+  .tf-panel {
+    background-color: var(--tf-surface-2);
+    border: 1px solid var(--tf-border);
+  }
+
+  .tf-inset {
+    background-color: var(--tf-surface-3);
+    border: 1px solid var(--tf-border);
+  }
+
+  .tf-hairline {
+    border-color: var(--tf-border);
+  }
+
+  .tf-ink {
+    color: var(--tf-ink);
+  }
+
+  .tf-ink-2 {
+    color: var(--tf-ink-2);
+  }
+
+  .tf-ink-3 {
+    color: var(--tf-ink-3);
+  }
+
+  .tf-input {
+    background-color: var(--tf-surface);
+    border: 1px solid var(--tf-border);
+    color: var(--tf-ink);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .tf-input::placeholder {
+    color: var(--tf-ink-3);
+  }
+
+  .tf-input:focus {
+    outline: none;
+    border-color: var(--tf-accent);
+    box-shadow: 0 0 0 3px var(--tf-accent-soft);
+  }
+
+  .tf-btn-primary {
+    background-color: var(--tf-cta-bg);
+    color: var(--tf-cta-text);
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+  }
+
+  .tf-btn-primary:hover {
+    background-color: var(--tf-cta-hover);
+    color: #ffffff;
+  }
+
+  .tf-btn-active {
+    background-color: var(--tf-accent-soft);
+    color: var(--tf-accent);
+    border: 1px solid var(--tf-accent-border);
+  }
+
+  .tf-btn-ghost {
+    background-color: var(--tf-surface-2);
+    border: 1px solid var(--tf-border);
+    color: var(--tf-ink-2);
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .tf-btn-ghost:hover {
+    background-color: var(--tf-surface-3);
+    color: var(--tf-ink);
+    border-color: var(--tf-border-strong);
+  }
+
+  .tf-pill-active {
+    background-color: var(--tf-surface);
+    color: var(--tf-ink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+
+  .tf-track {
+    background-color: var(--tf-surface-3);
+  }
+
+  .task-item:not(.is-overdue) {
+    background-color: var(--tf-surface-2);
+    border-color: var(--tf-border);
+  }
+
+  .task-item:not(.is-overdue):hover {
+    border-color: var(--tf-border-strong);
+  }
 }
 
-/* Ensure OverdueDirective's red border also colors the left accent border */
+.tf-card-selected {
+  border-color: var(--tf-accent);
+  box-shadow: 0 0 0 1px var(--tf-accent), var(--tf-shadow-hover);
+}
+
+/* Overdue task highlight & dark mode badge overrides */
 .task-item.is-overdue {
   border-left-color: var(--color-red-500);
+  box-shadow: 0 1px 3px rgba(239, 68, 68, 0.12);
+}
+
+html.dark .task-item.is-overdue {
+  background-color: rgba(127, 29, 29, 0.28);
+  border-color: var(--color-red-500);
+}
+
+html.dark .tf-badge-emerald {
+  background-color: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+html.dark .tf-badge-blue {
+  background-color: rgba(59, 130, 246, 0.14);
+  color: #93c5fd;
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+html.dark .tf-badge-amber {
+  background-color: rgba(245, 158, 11, 0.14);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+html.dark .tf-badge-rose {
+  background-color: rgba(244, 63, 94, 0.14);
+  color: #fda4af;
+  border-color: rgba(244, 63, 94, 0.3);
+}
+
+html.dark .tf-badge-neutral {
+  background-color: #222228;
+  color: #d4d4d8;
+  border-color: #3a3a44;
+}
+
+html.dark .task-status-badge {
+  filter: saturate(0.95);
 }
