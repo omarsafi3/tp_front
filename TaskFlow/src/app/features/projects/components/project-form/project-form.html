@@ -1,0 +1,303 @@
+<div class="project-form-card tf-card rounded-2xl p-6 space-y-5">
+  <!-- En-tête du formulaire -->
+  <div class="tf-hairline flex flex-wrap items-center justify-between gap-3 pb-4 border-b">
+    <div>
+      <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-orange-600">
+        Template-driven Form
+      </span>
+      <h3 class="tf-ink text-lg font-extrabold tracking-tight mt-0.5">
+        {{ isEditMode() ? 'Modifier le projet' : 'Nouveau projet' }}
+      </h3>
+      <p class="tf-ink-3 text-xs mt-0.5">
+        Les champs marqués d’un <span class="text-rose-600 font-bold">*</span> sont obligatoires.
+      </p>
+    </div>
+
+    <span
+      class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border"
+      [class.bg-emerald-50]="projectForm.valid"
+      [class.text-emerald-700]="projectForm.valid"
+      [class.border-emerald-200]="projectForm.valid"
+      [class.tf-badge-emerald]="projectForm.valid"
+      [class.bg-amber-50]="projectForm.invalid"
+      [class.text-amber-700]="projectForm.invalid"
+      [class.border-amber-200]="projectForm.invalid"
+      [class.tf-badge-amber]="projectForm.invalid"
+    >
+      <span
+        class="w-1.5 h-1.5 rounded-full"
+        [class.bg-emerald-500]="projectForm.valid"
+        [class.bg-amber-500]="projectForm.invalid"
+      ></span>
+      {{ projectForm.valid ? 'Formulaire valide' : 'Champs à compléter' }}
+    </span>
+  </div>
+
+  <!-- Messages de statut HTTP après soumission (Partie 7) -->
+  @if (submitError(); as errMsg) {
+    <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 tf-badge-rose text-xs font-medium flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+      <span>{{ errMsg }}</span>
+    </div>
+  }
+
+  @if (submitSuccess(); as okMsg) {
+    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 tf-badge-emerald text-xs font-medium flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+      <span>{{ okMsg }}</span>
+    </div>
+  }
+
+  <form
+    #projectForm="ngForm"
+    (ngSubmit)="onSubmit(projectForm)"
+    class="space-y-5"
+    novalidate
+  >
+    <!-- Section 1 (Bonus 6) : ngModelGroup Informations générales -->
+    <fieldset
+      ngModelGroup="generalInfo"
+      #generalInfoGroup="ngModelGroup"
+      class="tf-panel rounded-xl p-4 sm:p-5 space-y-4"
+    >
+      <div class="tf-hairline flex items-center justify-between gap-2 pb-2.5 border-b">
+        <legend class="tf-ink text-xs font-extrabold uppercase tracking-wider">
+          1. Informations générales
+        </legend>
+        <span
+          class="group-general-status font-mono text-[10px] font-bold px-2 py-0.5 rounded border"
+          [class.bg-emerald-50]="generalInfoGroup.valid"
+          [class.text-emerald-700]="generalInfoGroup.valid"
+          [class.border-emerald-200]="generalInfoGroup.valid"
+          [class.tf-badge-emerald]="generalInfoGroup.valid"
+          [class.bg-rose-50]="generalInfoGroup.invalid && (generalInfoGroup.touched || generalInfoGroup.dirty)"
+          [class.text-rose-700]="generalInfoGroup.invalid && (generalInfoGroup.touched || generalInfoGroup.dirty)"
+          [class.border-rose-200]="generalInfoGroup.invalid && (generalInfoGroup.touched || generalInfoGroup.dirty)"
+          [class.tf-badge-rose]="generalInfoGroup.invalid && (generalInfoGroup.touched || generalInfoGroup.dirty)"
+          [class.tf-inset]="generalInfoGroup.invalid && !generalInfoGroup.touched && !generalInfoGroup.dirty"
+          [class.tf-ink-3]="generalInfoGroup.invalid && !generalInfoGroup.touched && !generalInfoGroup.dirty"
+        >
+          {{ generalInfoGroup.valid ? 'Groupe valide' : 'Groupe incomplet' }}
+        </span>
+      </div>
+
+      <!-- Champ Nom du projet -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label for="project-name" class="tf-ink text-xs font-bold">
+            Nom du projet <span class="text-rose-600">*</span>
+          </label>
+          @if (nameCtrl.valid && (nameCtrl.touched || nameCtrl.dirty)) {
+            <span class="text-[11px] font-semibold text-emerald-600">✓ Valide</span>
+          }
+        </div>
+        <input
+          id="project-name"
+          name="name"
+          type="text"
+          required
+          minlength="3"
+          [(ngModel)]="projectModel.name"
+          #nameCtrl="ngModel"
+          placeholder="Ex : Refonte de la plateforme client"
+          class="tf-input w-full px-3.5 py-2.5 rounded-xl text-sm font-medium"
+          [class.!border-rose-500]="nameCtrl.invalid && (nameCtrl.touched || nameCtrl.dirty)"
+          [class.!border-emerald-500]="nameCtrl.valid && (nameCtrl.touched || nameCtrl.dirty)"
+        />
+        @if (nameCtrl.invalid && (nameCtrl.touched || nameCtrl.dirty)) {
+          <div class="text-xs font-medium text-rose-600 space-y-0.5">
+            @if (nameCtrl.errors?.['required']) {
+              <p>Le nom du projet est obligatoire.</p>
+            }
+            @if (nameCtrl.errors?.['minlength']) {
+              <p>Le nom doit contenir au moins 3 caractères.</p>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Champ Description -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label for="project-description" class="tf-ink text-xs font-bold">
+            Description <span class="text-rose-600">*</span>
+          </label>
+          @if (descCtrl.valid && (descCtrl.touched || descCtrl.dirty)) {
+            <span class="text-[11px] font-semibold text-emerald-600">✓ Valide</span>
+          }
+        </div>
+        <textarea
+          id="project-description"
+          name="description"
+          rows="3"
+          required
+          minlength="10"
+          [(ngModel)]="projectModel.description"
+          #descCtrl="ngModel"
+          placeholder="Décrivez les objectifs et le périmètre du projet (minimum 10 caractères)..."
+          class="tf-input w-full px-3.5 py-2.5 rounded-xl text-sm font-medium resize-y"
+          [class.!border-rose-500]="descCtrl.invalid && (descCtrl.touched || descCtrl.dirty)"
+          [class.!border-emerald-500]="descCtrl.valid && (descCtrl.touched || descCtrl.dirty)"
+        ></textarea>
+        @if (descCtrl.invalid && (descCtrl.touched || descCtrl.dirty)) {
+          <div class="text-xs font-medium text-rose-600 space-y-0.5">
+            @if (descCtrl.errors?.['required']) {
+              <p>La description est obligatoire.</p>
+            }
+            @if (descCtrl.errors?.['minlength']) {
+              <p>La description doit contenir au moins 10 caractères.</p>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Grille Statut + Date de début -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Statut -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="project-status" class="tf-ink text-xs font-bold">
+              Statut <span class="text-rose-600">*</span>
+            </label>
+            @if (statusCtrl.valid && (statusCtrl.touched || statusCtrl.dirty)) {
+              <span class="text-[11px] font-semibold text-emerald-600">✓ Valide</span>
+            }
+          </div>
+          <select
+            id="project-status"
+            name="status"
+            required
+            [(ngModel)]="projectModel.status"
+            #statusCtrl="ngModel"
+            class="tf-input w-full px-3.5 py-2.5 rounded-xl text-sm font-medium"
+            [class.!border-rose-500]="statusCtrl.invalid && (statusCtrl.touched || statusCtrl.dirty)"
+            [class.!border-emerald-500]="statusCtrl.valid && (statusCtrl.touched || statusCtrl.dirty)"
+          >
+            <option value="" disabled>Sélectionner un statut</option>
+            @for (st of availableStatuses; track st) {
+              <option [value]="st">{{ st }}</option>
+            }
+          </select>
+          @if (statusCtrl.invalid && (statusCtrl.touched || statusCtrl.dirty)) {
+            <p class="text-xs font-medium text-rose-600">Le statut du projet est obligatoire.</p>
+          }
+        </div>
+
+        <!-- Date de début -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="project-start-date" class="tf-ink text-xs font-bold">
+              Date de début <span class="text-rose-600">*</span>
+            </label>
+            @if (startDateCtrl.valid && (startDateCtrl.touched || startDateCtrl.dirty)) {
+              <span class="text-[11px] font-semibold text-emerald-600">✓ Valide</span>
+            }
+          </div>
+          <input
+            id="project-start-date"
+            name="startDate"
+            type="date"
+            required
+            [(ngModel)]="projectModel.startDate"
+            #startDateCtrl="ngModel"
+            class="tf-input w-full px-3.5 py-2.5 rounded-xl text-sm font-medium"
+            [class.!border-rose-500]="startDateCtrl.invalid && (startDateCtrl.touched || startDateCtrl.dirty)"
+            [class.!border-emerald-500]="startDateCtrl.valid && (startDateCtrl.touched || startDateCtrl.dirty)"
+          />
+          @if (startDateCtrl.invalid && (startDateCtrl.touched || startDateCtrl.dirty)) {
+            <p class="text-xs font-medium text-rose-600">La date de début est obligatoire.</p>
+          }
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Section 2 (Bonus 6) : ngModelGroup Informations financières -->
+    <fieldset
+      ngModelGroup="financialInfo"
+      #financialInfoGroup="ngModelGroup"
+      class="tf-panel rounded-xl p-4 sm:p-5 space-y-4"
+    >
+      <div class="tf-hairline flex items-center justify-between gap-2 pb-2.5 border-b">
+        <legend class="tf-ink text-xs font-extrabold uppercase tracking-wider">
+          2. Informations financières
+        </legend>
+        <span
+          class="group-financial-status font-mono text-[10px] font-bold px-2 py-0.5 rounded border"
+          [class.bg-emerald-50]="financialInfoGroup.valid"
+          [class.text-emerald-700]="financialInfoGroup.valid"
+          [class.border-emerald-200]="financialInfoGroup.valid"
+          [class.tf-badge-emerald]="financialInfoGroup.valid"
+          [class.bg-rose-50]="financialInfoGroup.invalid && (financialInfoGroup.touched || financialInfoGroup.dirty)"
+          [class.text-rose-700]="financialInfoGroup.invalid && (financialInfoGroup.touched || financialInfoGroup.dirty)"
+          [class.border-rose-200]="financialInfoGroup.invalid && (financialInfoGroup.touched || financialInfoGroup.dirty)"
+          [class.tf-badge-rose]="financialInfoGroup.invalid && (financialInfoGroup.touched || financialInfoGroup.dirty)"
+          [class.tf-inset]="financialInfoGroup.invalid && !financialInfoGroup.touched && !financialInfoGroup.dirty"
+          [class.tf-ink-3]="financialInfoGroup.invalid && !financialInfoGroup.touched && !financialInfoGroup.dirty"
+        >
+          {{ financialInfoGroup.valid ? 'Groupe valide' : 'Groupe incomplet' }}
+        </span>
+      </div>
+
+      <!-- Budget -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label for="project-budget" class="tf-ink text-xs font-bold">
+            Budget (TND) <span class="text-rose-600">*</span>
+          </label>
+          @if (budgetCtrl.valid && (budgetCtrl.touched || budgetCtrl.dirty)) {
+            <span class="text-[11px] font-semibold text-emerald-600">✓ Valide</span>
+          }
+        </div>
+        <input
+          id="project-budget"
+          name="budget"
+          type="number"
+          required
+          [min]="0.01"
+          step="any"
+          [(ngModel)]="projectModel.budget"
+          #budgetCtrl="ngModel"
+          placeholder="Ex : 12000"
+          class="tf-input w-full px-3.5 py-2.5 rounded-xl text-sm font-mono font-medium"
+          [class.!border-rose-500]="budgetCtrl.invalid && (budgetCtrl.touched || budgetCtrl.dirty)"
+          [class.!border-emerald-500]="budgetCtrl.valid && (budgetCtrl.touched || budgetCtrl.dirty)"
+        />
+        @if (budgetCtrl.invalid && (budgetCtrl.touched || budgetCtrl.dirty)) {
+          <div class="text-xs font-medium text-rose-600 space-y-0.5">
+            @if (budgetCtrl.errors?.['required']) {
+              <p>Le budget est obligatoire.</p>
+            }
+            @if (budgetCtrl.errors?.['min']) {
+              <p>Le budget doit être supérieur à 0.</p>
+            }
+          </div>
+        }
+      </div>
+    </fieldset>
+
+    <!-- Boutons d'action -->
+    <div class="tf-hairline flex flex-wrap items-center justify-end gap-3 pt-4 border-t">
+      <button
+        type="button"
+        (click)="onCancel(projectForm)"
+        [disabled]="isSubmitting()"
+        class="tf-btn-ghost px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer disabled:opacity-50"
+      >
+        Annuler
+      </button>
+
+      <button
+        type="submit"
+        [disabled]="projectForm.invalid || isSubmitting()"
+        class="project-submit-btn tf-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+      >
+        @if (isSubmitting()) {
+          <span class="w-3.5 h-3.5 rounded-full border-2 border-current border-t-transparent animate-spin"></span>
+          <span>Enregistrement...</span>
+        } @else {
+          <span>{{ isEditMode() ? 'Modifier le projet' : 'Ajouter le projet' }}</span>
+        }
+      </button>
+    </div>
+  </form>
+</div>

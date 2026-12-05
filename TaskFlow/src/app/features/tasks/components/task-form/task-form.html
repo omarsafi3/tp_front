@@ -1,0 +1,231 @@
+<div class="task-form-card tf-panel rounded-xl p-4 sm:p-5 space-y-4">
+  <!-- En-tête du formulaire -->
+  <div class="tf-hairline flex flex-wrap items-center justify-between gap-2 pb-3 border-b">
+    <div>
+      <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-orange-600">
+        Reactive Form
+      </span>
+      <h4 class="tf-ink text-sm font-extrabold tracking-tight mt-0.5">
+        {{ isEditMode() ? 'Modifier la tâche' : 'Nouvelle tâche' }}
+      </h4>
+      <p class="tf-ink-3 text-[11px] mt-0.5">
+        <span class="text-rose-600 font-bold">*</span> Champ obligatoire
+      </p>
+    </div>
+
+    <span
+      class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"
+      [class.bg-emerald-50]="taskForm.valid"
+      [class.text-emerald-700]="taskForm.valid"
+      [class.border-emerald-200]="taskForm.valid"
+      [class.tf-badge-emerald]="taskForm.valid"
+      [class.bg-amber-50]="taskForm.invalid"
+      [class.text-amber-700]="taskForm.invalid"
+      [class.border-amber-200]="taskForm.invalid"
+      [class.tf-badge-amber]="taskForm.invalid"
+    >
+      <span
+        class="w-1.5 h-1.5 rounded-full"
+        [class.bg-emerald-500]="taskForm.valid"
+        [class.bg-amber-500]="taskForm.invalid"
+      ></span>
+      {{ taskForm.valid ? 'Formulaire valide' : 'Champs requis' }}
+    </span>
+  </div>
+
+  <!-- Feedback HTTP -->
+  @if (submitError(); as errMsg) {
+    <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 tf-badge-rose text-xs font-medium flex items-center gap-2">
+      <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
+      <span>{{ errMsg }}</span>
+    </div>
+  }
+
+  @if (submitSuccess(); as okMsg) {
+    <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 tf-badge-emerald text-xs font-medium flex items-center gap-2">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+      <span>{{ okMsg }}</span>
+    </div>
+  }
+
+  <!-- Erreur de groupe : Tâche terminée sans date d'échéance (Partie 4.3) -->
+  @if (taskForm.hasError('completedWithoutDueDate') && (taskForm.touched || taskForm.dirty)) {
+    <div class="task-group-error p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 tf-badge-rose text-xs font-medium">
+      Une tâche au statut « Terminé » doit obligatoirement avoir une date d'échéance.
+    </div>
+  }
+
+  <form [formGroup]="taskForm" (ngSubmit)="onSubmit()" class="space-y-3.5" novalidate>
+    <!-- Titre -->
+    <div class="space-y-1">
+      <div class="flex items-center justify-between">
+        <label for="task-title" class="tf-ink text-xs font-bold">
+          Titre <span class="text-rose-600">*</span>
+        </label>
+        @if (isFieldValid('title')) {
+          <span class="text-[11px] font-semibold text-emerald-600">✓ Valide</span>
+        }
+      </div>
+      <input
+        id="task-title"
+        type="text"
+        formControlName="title"
+        placeholder="Ex : Intégrer l'API d'authentification"
+        class="tf-input w-full px-3 py-2 text-xs rounded-lg border transition-colors"
+        [class.!border-rose-500]="isFieldInvalid('title')"
+        [class.!border-emerald-500]="isFieldValid('title')"
+      />
+      @if (getErrorMessage('title'); as err) {
+        <p class="task-error-title text-[11px] font-medium text-rose-600">{{ err }}</p>
+      }
+    </div>
+
+    <!-- Description (Optionnelle, max 200 caractères) -->
+    <div class="space-y-1">
+      <div class="flex items-center justify-between">
+        <label for="task-description" class="tf-ink text-xs font-bold">
+          Description <span class="tf-ink-3 font-normal">(Optionnel)</span>
+        </label>
+        <span class="font-mono text-[10px] tf-ink-3">
+          {{ (taskForm.get('description')?.value ?? '').length }}/200
+        </span>
+      </div>
+      <textarea
+        id="task-description"
+        rows="2"
+        formControlName="description"
+        placeholder="Détails complémentaires (200 caractères maximum)..."
+        class="tf-input w-full px-3 py-2 text-xs rounded-lg border transition-colors resize-none"
+        [class.!border-rose-500]="isFieldInvalid('description')"
+        [class.!border-emerald-500]="isFieldValid('description')"
+      ></textarea>
+      @if (getErrorMessage('description'); as err) {
+        <p class="task-error-description text-[11px] font-medium text-rose-600">{{ err }}</p>
+      }
+    </div>
+
+    <!-- Priorité & Statut -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="space-y-1">
+        <div class="flex items-center justify-between">
+          <label for="task-priority" class="tf-ink text-xs font-bold">
+            Priorité <span class="text-rose-600">*</span>
+          </label>
+          @if (isFieldValid('priority')) {
+            <span class="text-[11px] font-semibold text-emerald-600">✓</span>
+          }
+        </div>
+        <select
+          id="task-priority"
+          formControlName="priority"
+          class="tf-input w-full px-3 py-2 text-xs rounded-lg border transition-colors"
+          [class.!border-rose-500]="isFieldInvalid('priority')"
+          [class.!border-emerald-500]="isFieldValid('priority')"
+        >
+          @for (p of priorities; track p) {
+            <option [value]="p">{{ p }}</option>
+          }
+        </select>
+        @if (getErrorMessage('priority'); as err) {
+          <p class="task-error-priority text-[11px] font-medium text-rose-600">{{ err }}</p>
+        }
+      </div>
+
+      <div class="space-y-1">
+        <div class="flex items-center justify-between">
+          <label for="task-status" class="tf-ink text-xs font-bold">
+            Statut <span class="text-rose-600">*</span>
+          </label>
+          @if (isFieldValid('status')) {
+            <span class="text-[11px] font-semibold text-emerald-600">✓</span>
+          }
+        </div>
+        <select
+          id="task-status"
+          formControlName="status"
+          class="tf-input w-full px-3 py-2 text-xs rounded-lg border transition-colors"
+          [class.!border-rose-500]="isFieldInvalid('status')"
+          [class.!border-emerald-500]="isFieldValid('status')"
+        >
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+        @if (getErrorMessage('status'); as err) {
+          <p class="task-error-status text-[11px] font-medium text-rose-600">{{ err }}</p>
+        }
+      </div>
+    </div>
+
+    <!-- Date d'échéance & Assigné à -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="space-y-1">
+        <div class="flex items-center justify-between">
+          <label for="task-due-date" class="tf-ink text-xs font-bold">
+            Échéance <span class="text-rose-600">*</span>
+          </label>
+          @if (isFieldValid('dueDate')) {
+            <span class="text-[11px] font-semibold text-emerald-600">✓ Valide</span>
+          }
+        </div>
+        <input
+          id="task-due-date"
+          type="date"
+          formControlName="dueDate"
+          class="tf-input w-full px-3 py-2 text-xs rounded-lg border transition-colors"
+          [class.!border-rose-500]="isFieldInvalid('dueDate')"
+          [class.!border-emerald-500]="isFieldValid('dueDate')"
+        />
+        @if (getErrorMessage('dueDate'); as err) {
+          <p class="task-error-dueDate text-[11px] font-medium text-rose-600">{{ err }}</p>
+        }
+      </div>
+
+      <div class="space-y-1">
+        <div class="flex items-center justify-between">
+          <label for="task-assignee" class="tf-ink text-xs font-bold">
+            Assigné à <span class="tf-ink-3 font-normal">(Optionnel)</span>
+          </label>
+          @if (loadingUsers()) {
+            <span class="text-[10px] tf-ink-3">Chargement...</span>
+          }
+        </div>
+        <select
+          id="task-assignee"
+          formControlName="assigneeId"
+          class="tf-input w-full px-3 py-2 text-xs rounded-lg border transition-colors"
+        >
+          <option [ngValue]="null">Non assignée</option>
+          @for (user of users(); track user.id) {
+            <option [ngValue]="user.id">{{ user.name }} ({{ user.role }})</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <!-- Boutons d'action -->
+    <div class="tf-hairline flex items-center justify-end gap-2.5 pt-3 border-t">
+      <button
+        type="button"
+        (click)="onCancel()"
+        [disabled]="isSubmitting()"
+        class="tf-btn-ghost px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer disabled:opacity-50"
+      >
+        Annuler
+      </button>
+
+      <button
+        type="submit"
+        [disabled]="taskForm.invalid || isSubmitting()"
+        class="tf-btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        @if (isSubmitting()) {
+          <span class="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+          <span>Enregistrement...</span>
+        } @else {
+          <span>Enregistrer</span>
+        }
+      </button>
+    </div>
+  </form>
+</div>
