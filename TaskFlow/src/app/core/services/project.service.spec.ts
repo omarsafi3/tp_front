@@ -103,4 +103,68 @@ describe('ProjectService', () => {
     expect(patchReq.request.method).toBe('PATCH');
     patchReq.flush({});
   });
+
+  it('should add a new project via HTTP POST and update projects signal immutably', async () => {
+    const loadPromise = firstValueFrom(service.getProjects());
+    httpMock.expectOne('http://localhost:3000/projects').flush(PROJECTS);
+    await loadPromise;
+
+    const initialCount = service.projects().length;
+    const addPromise = firstValueFrom(
+      service.addProject({
+        id: 99,
+        name: 'Nouveau Projet TP6',
+        description: 'Description détaillée du projet TP6',
+        status: 'En attente',
+        startDate: '2026-12-10',
+        budget: 5000,
+        tasks: [],
+      })
+    );
+
+    expect(service.saving()).toBe(true);
+
+    const postReq = httpMock.expectOne('http://localhost:3000/projects');
+    expect(postReq.request.method).toBe('POST');
+    postReq.flush({
+      id: 'f39a',
+      name: 'Nouveau Projet TP6',
+      description: 'Description détaillée du projet TP6',
+      status: 'En attente',
+      startDate: '2026-12-10',
+      budget: 5000,
+      tasks: [],
+    });
+
+    const created = await addPromise;
+    expect(service.saving()).toBe(false);
+    expect(created.name).toBe('Nouveau Projet TP6');
+    expect(service.projects().length).toBe(initialCount + 1);
+  });
+
+  it('should update an existing project via HTTP PATCH without mutating others', async () => {
+    const loadPromise = firstValueFrom(service.getProjects());
+    httpMock.expectOne('http://localhost:3000/projects').flush(PROJECTS);
+    await loadPromise;
+
+    const patchPromise = firstValueFrom(
+      service.updateProject(1, {
+        ...PROJECTS[0],
+        name: 'Projet 1 Modifié',
+      })
+    );
+
+    const patchReq = httpMock.expectOne('http://localhost:3000/projects/1');
+    expect(patchReq.request.method).toBe('PATCH');
+    patchReq.flush({
+      ...PROJECTS[0],
+      id: '1',
+      name: 'Projet 1 Modifié',
+    });
+
+    const updated = await patchPromise;
+    expect(updated.id).toBe(1);
+    expect(updated.name).toBe('Projet 1 Modifié');
+    expect(service.projects().find((p) => p.id === 1)?.name).toBe('Projet 1 Modifié');
+  });
 });

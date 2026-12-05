@@ -15,8 +15,9 @@ export class RecentProjectsService {
    * Enregistre un projet consulté en tête de liste, sans doublon, limité à 5 éléments
    */
   addProject(project: Project): void {
+    const key = String(project.id);
     this._recentProjects.update((current) =>
-      [project, ...current.filter((p) => Number(p.id) !== Number(project.id))].slice(
+      [project, ...current.filter((p) => String(p.id) !== key)].slice(
         0,
         MAX_RECENT_PROJECTS
       )
@@ -27,18 +28,19 @@ export class RecentProjectsService {
    * Met à jour un projet déjà présent dans l'historique si ses tâches évoluent
    */
   updateProject(updated: Project): void {
+    const key = String(updated.id);
     this._recentProjects.update((current) =>
-      current.map((p) => (Number(p.id) === Number(updated.id) ? updated : p))
+      current.map((p) => (String(p.id) === key ? updated : p))
     );
   }
 
   /**
    * Retire un projet supprimé de la liste des projets récents
    */
-  removeProject(projectId: number): void {
-    const normalizedId = Number(projectId);
+  removeProject(projectId: number | string): void {
+    const key = String(projectId);
     this._recentProjects.update((current) =>
-      current.filter((p) => Number(p.id) !== normalizedId)
+      current.filter((p) => String(p.id) !== key)
     );
   }
 
