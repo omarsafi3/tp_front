@@ -29,9 +29,11 @@ export class TaskItem {
   readonly task = input.required<Task>();
   readonly showAssignee = input<boolean>(true);
   readonly assigneeName = input<string>();
+  readonly showEditButton = input<boolean>(true);
 
   readonly taskStatusChange = output<TaskStatus>();
   readonly taskDelete = output<number>();
+  readonly taskEdit = output<Task>();
 
   readonly resolvedAssigneeName = computed<string>(() => {
     const provided = this.assigneeName()?.trim();
@@ -57,6 +59,10 @@ export class TaskItem {
 
   deleteTask(): void {
     this.taskDelete.emit(this.task().id);
+  }
+
+  editTask(): void {
+    this.taskEdit.emit(this.task());
   }
 
   getTaskStatusBorderClass(status: TaskStatus): string {

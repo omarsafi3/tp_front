@@ -92,7 +92,7 @@
           }
         </div>
 
-        <div class="flex items-center gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-3 text-xs">
           @if (favoritesOnly()) {
             <span class="tf-btn-active px-2.5 py-1 rounded-md font-semibold">
               ★ Favoris uniquement
@@ -101,8 +101,44 @@
           <span class="font-mono text-[11px] tf-ink-3 tabular-nums">
             {{ filteredProjects().length }} résultat{{ filteredProjects().length > 1 ? 's' : '' }}
           </span>
+          <button
+            type="button"
+            (click)="openNewProjectForm()"
+            class="new-project-btn tf-btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer shadow-xs"
+          >
+            <span>+ Nouveau projet</span>
+          </button>
         </div>
       </div>
+
+      <!-- TP 6 - Message de succès après sauvegarde projet -->
+      @if (projectFormSuccess(); as okMsg) {
+        <div class="project-success-banner p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 tf-badge-emerald text-xs sm:text-sm font-medium flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <span>{{ okMsg }}</span>
+          </div>
+          <button
+            type="button"
+            (click)="projectFormSuccess.set(null)"
+            class="text-xs font-bold opacity-70 hover:opacity-100 cursor-pointer"
+            aria-label="Fermer"
+          >
+            ✕
+          </button>
+        </div>
+      }
+
+      <!-- TP 6 - Formulaire Template-driven Projet (Création & Édition) -->
+      @if (showProjectForm()) {
+        <app-project-form
+          [projectToEdit]="editingProject()"
+          [isSubmitting]="projectFormSaving()"
+          [submitError]="projectFormError()"
+          (projectSubmit)="onProjectFormSubmit($event)"
+          (cancelled)="onProjectFormCancel()"
+        />
+      }
 
       <!-- Bannière Projet consulté -->
       @if (selectedProject(); as sel) {
@@ -172,6 +208,7 @@
               [isSelected]="selectedProject()?.id === project.id"
               (projectSelected)="onProjectSelected($event)"
               (projectDelete)="onProjectDelete($event)"
+              (projectEdit)="onProjectEdit($event)"
               (taskStatusChange)="onTaskStatusChange($event)"
               (taskDelete)="onTaskDelete($event)"
             />

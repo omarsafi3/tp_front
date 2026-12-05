@@ -1,10 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FavoritesService } from '../../../../core/services/favorites.service';
+import { TaskService } from '../../../../core/services/task.service';
 import { TooltipDirective } from '../../../../shared/directives/tooltip.directive';
 import { TruncatePipe } from '../../../../shared/pipes/truncate-pipe';
+import { TaskForm } from '../../../tasks/components/task-form/task-form';
 import { Project, ProjectStatus } from '../../models/project.model';
-import { TaskStatus } from '../../models/task.model';
+import { Task, TaskStatus } from '../../models/task.model';
 import { TaskDeleteEvent, TaskList, TaskStatusChangeEvent } from '../task-list/task-list';
 
 export interface ProjectTaskStatusChangeEvent {
@@ -21,21 +23,36 @@ export interface ProjectTaskDeleteEvent {
 @Component({
   selector: 'app-project-card',
   standalone: true,
-  imports: [CommonModule, TaskList, TruncatePipe, TooltipDirective],
+  imports: [CommonModule, TaskList, TaskForm, TruncatePipe, TooltipDirective],
   templateUrl: './project-card.html',
   styleUrl: './project-card.css',
 })
 export class ProjectCard {
   readonly favoritesService = inject(FavoritesService);
+  private readonly taskService = inject(TaskService);
 
   readonly project = input.required<Project>();
   readonly isSelected = input<boolean>(false);
 
   readonly projectSelected = output<Project>();
   readonly projectDelete = output<number>();
+  readonly projectEdit = output<Project>();
   readonly favoriteToggle = output<number>();
   readonly taskStatusChange = output<ProjectTaskStatusChangeEvent>();
   readonly taskDelete = output<ProjectTaskDeleteEvent>();
+
+  // TP 6 - État du formulaire de tâche intégré à la carte projet
+  readonly showTaskForm = signal<boolean>(false);
+  readonly editingTask = signal<Task | null>(null);
+  readonly showAllTasks = signal<boolean>(false);
+  readonly taskSaving = signal<boolean>(false);
+  readonly taskFormError = signal<string | null>(null);
+  readonly taskFormSuccess = signal<string | null>(null);
+
+  readonly displayedTasks = computed<Task[]>(() => {
+    const tasks = this.project().tasks;
+    return this.showAllTasks() ? tasks : tasks.slice(0, 3);
+  });
 
   readonly isFavorite = computed<boolean>(() =>
     this.favoritesService.isFavorite(this.project().id)
@@ -110,6 +127,65 @@ export class ProjectCard {
 
   deleteProject(): void {
     this.projectDelete.emit(this.project().id);
+  }
+
+  editProject(): void {
+    this.projectEdit.emit(this.project());
+  }
+
+  openAddTaskForm(): void {
+    this.editingTask.set(null);
+    this.taskFormError.set(null);
+    this.taskFormSuccess.set(null);
+    this.showTaskForm.set(true);
+  }
+
+  onTaskEdit(task: Task): void {
+    this.editingTask.set({ ...task });
+    this.taskFormError.set(null);
+    this.taskFormSuccess.set(null);
+    this.showTaskForm.set(true);
+  }
+
+  onTaskFormCancel(): void {
+    this.showTaskForm.set(false);
+    this.editingTask.set(null);
+    this.taskFormError.set(null);
+  }
+
+  onTaskFormSubmit(task: Task): void {
+    this.taskSaving.set(true);
+    this.taskFormError.set(null);
+    this.taskFormSuccess.set(null);
+
+    const editing = this.editingTask();
+    const request$ = editing
+      ? this.taskService.updateTask(editing.id, task, this.project().id)
+      : this.taskService.addTask(this.project().id, task);
+
+    request$.subscribe({
+      next: () => {
+        this.taskSaving.set(false);
+        this.showTaskForm.set(false);
+        this.editingTask.set(null);
+        this.showAllTasks.set(true);
+        this.taskFormSuccess.set(
+          editing
+            ? `Tâche « ${task.title} » modifiée avec succès.`
+            : `Tâche « ${task.title} » ajoutée au projet.`
+        );
+      },
+      error: (err: Error) => {
+        this.taskSaving.set(false);
+        this.taskFormError.set(
+          err?.message || "Impossible d'enregistrer la tâche."
+        );
+      },
+    });
+  }
+
+  toggleShowAllTasks(): void {
+    this.showAllTasks.update((v) => !v);
   }
 
   selectProject(): void {

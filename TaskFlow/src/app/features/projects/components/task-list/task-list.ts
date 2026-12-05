@@ -38,12 +38,16 @@ export class TaskList implements OnInit {
 
   // Partie 2.4 : Entrée showAssignee (true par défaut)
   readonly showAssignee = input<boolean>(true);
+  readonly showEditButton = input<boolean>(true);
 
   // Événement taskStatusChange remonté vers le parent
   readonly taskStatusChange = output<TaskStatusChangeEvent>();
 
   // Bonus 7.1 : Événement taskDelete remonté vers le parent
   readonly taskDelete = output<TaskDeleteEvent>();
+
+  // TP 6 - Partie 5.3 : Événement taskEdit remonté vers le parent
+  readonly taskEdit = output<Task>();
 
   // Bonus 7.2 : Filtre de statut des tâches
   readonly taskFilter = signal<TaskFilter>('Toutes');
@@ -79,5 +83,9 @@ export class TaskList implements OnInit {
 
   onTaskDelete(taskId: number): void {
     this.taskDelete.emit({ taskId });
+  }
+
+  onTaskEdit(task: Task): void {
+    this.taskEdit.emit(task);
   }
 }

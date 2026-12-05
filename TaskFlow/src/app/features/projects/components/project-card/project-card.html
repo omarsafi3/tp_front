@@ -33,7 +33,18 @@
         </span>
       </div>
 
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Modifier le projet (TP 6 - Partie 5.3) -->
+        <button
+          type="button"
+          (click)="editProject()"
+          title="Modifier le projet"
+          aria-label="Modifier le projet"
+          class="project-edit-btn tf-btn-ghost inline-flex items-center gap-1 px-2.5 h-8 rounded-lg text-[11px] font-semibold hover:!text-orange-600 transition-all cursor-pointer active:scale-95"
+        >
+          Modifier
+        </button>
+
         <!-- Bouton Favoris ★ / ☆ -->
         <button
           type="button"
@@ -157,14 +168,49 @@
     <div class="flex-1 flex flex-col">
       <div class="flex items-center justify-between gap-2 mb-3">
         <h4 class="font-mono text-[10px] font-semibold uppercase tracking-widest tf-ink-3">
-          Tâches ({{ (project().tasks | slice:0:3).length }} sur {{ project().tasks.length }})
+          Tâches ({{ displayedTasks().length }} sur {{ project().tasks.length }})
         </h4>
-        @if (project().tasks.length > 0 && completionRate() !== null) {
-          <span class="font-mono text-xs font-bold tf-ink tabular-nums">
-            {{ completionRate() | percent:'1.0-0' }}
-          </span>
-        }
+        <div class="flex items-center gap-2">
+          @if (project().tasks.length > 0 && completionRate() !== null) {
+            <span class="font-mono text-xs font-bold tf-ink tabular-nums">
+              {{ completionRate() | percent:'1.0-0' }}
+            </span>
+          }
+          <button
+            type="button"
+            (click)="openAddTaskForm()"
+            class="add-task-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold tf-btn-ghost hover:!text-orange-600 transition-all cursor-pointer"
+          >
+            + Ajouter une tâche
+          </button>
+        </div>
       </div>
+
+      @if (taskFormSuccess(); as okMsg) {
+        <div class="task-success-banner mb-3 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 tf-badge-emerald text-xs font-medium flex items-center justify-between gap-2">
+          <span>{{ okMsg }}</span>
+          <button
+            type="button"
+            (click)="taskFormSuccess.set(null)"
+            class="text-xs font-bold opacity-70 hover:opacity-100 cursor-pointer"
+            aria-label="Fermer"
+          >
+            ✕
+          </button>
+        </div>
+      }
+
+      @if (showTaskForm()) {
+        <div class="mb-4">
+          <app-task-form
+            [taskToEdit]="editingTask()"
+            [isSubmitting]="taskSaving()"
+            [submitError]="taskFormError()"
+            (taskSubmit)="onTaskFormSubmit($event)"
+            (cancelled)="onTaskFormCancel()"
+          />
+        </div>
+      }
 
       @if (project().tasks.length > 0) {
         <div class="mb-3.5 flex flex-wrap items-center gap-1.5">
@@ -182,10 +228,21 @@
 
       <app-task-list
         class="flex-1"
-        [tasks]="project().tasks | slice:0:3"
+        [tasks]="displayedTasks()"
         (taskStatusChange)="onTaskStatusChange($event)"
         (taskDelete)="onTaskDelete($event)"
+        (taskEdit)="onTaskEdit($event)"
       />
+
+      @if (project().tasks.length > 3) {
+        <button
+          type="button"
+          (click)="toggleShowAllTasks()"
+          class="mt-2.5 self-start text-[11px] font-semibold text-orange-600 hover:underline underline-offset-2 cursor-pointer"
+        >
+          {{ showAllTasks() ? 'Réduire la liste' : 'Voir les ' + project().tasks.length + ' tâches' }}
+        </button>
+      }
     </div>
 
     <!-- Action principale -->

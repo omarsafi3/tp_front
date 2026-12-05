@@ -1,8 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FavoritesService } from '../../../../core/services/favorites.service';
+import { ProjectService } from '../../../../core/services/project.service';
+import { TaskForm } from '../../../tasks/components/task-form/task-form';
 import { ProjectCard, ProjectTaskStatusChangeEvent } from './project-card';
 import { Project } from '../../models/project.model';
 
@@ -169,5 +174,63 @@ describe('ProjectCard', () => {
     delBtn.nativeElement.click();
 
     expect(deletedProjectId).toBe(42);
+  });
+
+  it('should emit projectEdit when clicking the Modifier button', () => {
+    let editedProject: Project | null = null;
+    component.projectEdit.subscribe((p) => {
+      editedProject = p;
+    });
+
+    const editBtn = fixture.debugElement.query(By.css('.project-edit-btn'));
+    expect(editBtn).toBeTruthy();
+    editBtn.nativeElement.click();
+
+    expect(editedProject).toEqual(mockProject);
+  });
+
+  it('should open TaskForm when clicking "Ajouter une tâche" and add task via TaskService', () => {
+    const httpMock = TestBed.inject(HttpTestingController);
+    const projectService = TestBed.inject(ProjectService);
+    httpMock.match('http://localhost:3000/projects');
+    projectService.getProjects().subscribe();
+    httpMock.expectOne('http://localhost:3000/projects').flush([mockProject]);
+
+    const addBtn = fixture.debugElement.query(By.css('.add-task-btn'));
+    expect(addBtn).toBeTruthy();
+    addBtn.nativeElement.click();
+    fixture.detectChanges();
+
+    httpMock.match('http://localhost:3000/users').forEach((req) => req.flush([]));
+    const taskFormDebug = fixture.debugElement.query(By.directive(TaskForm));
+    expect(taskFormDebug).toBeTruthy();
+
+    component.onTaskFormSubmit({
+      id: 999,
+      title: 'Nouvelle tâche TP6',
+      priority: 'Haute',
+      status: 'En attente',
+      dueDate: '2026-12-20',
+    });
+
+    const patchReq = httpMock.expectOne('http://localhost:3000/projects/42');
+    expect(patchReq.request.method).toBe('PATCH');
+    patchReq.flush({
+      ...mockProject,
+      tasks: [
+        ...mockProject.tasks,
+        {
+          id: 999,
+          title: 'Nouvelle tâche TP6',
+          priority: 'Haute',
+          status: 'En attente',
+          dueDate: '2026-12-20',
+        },
+      ],
+    });
+
+    fixture.detectChanges();
+    expect(component.showTaskForm()).toBe(false);
+    expect(projectService.projects()[0].tasks.length).toBe(3);
   });
 });

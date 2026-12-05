@@ -266,4 +266,17 @@ describe('TaskItem', () => {
     expect(mainEl.textContent).toContain('Terminée');
     expect(mainEl.textContent).not.toContain('En retard');
   });
+
+  it('should emit taskEdit with the task when clicking Modifier button', () => {
+    let editedTask: Task | undefined;
+    component.taskEdit.subscribe((t) => {
+      editedTask = t;
+    });
+
+    const editBtn = fixture.debugElement.query(By.css('.task-edit-btn'));
+    expect(editBtn).toBeTruthy();
+    editBtn.nativeElement.click();
+
+    expect(editedTask).toEqual(mockTask);
+  });
 });

@@ -39,9 +39,11 @@
       class="block"
       [task]="task"
       [showAssignee]="showAssignee()"
+      [showEditButton]="showEditButton()"
       [assigneeName]="getAssigneeName(task.assigneeId)"
       (taskStatusChange)="onTaskStatusChange(task.id, $event)"
       (taskDelete)="onTaskDelete(task.id)"
+      (taskEdit)="onTaskEdit($event)"
     />
   } @empty {
     <div class="tf-panel text-xs tf-ink-3 font-medium py-5 px-4 text-center rounded-xl border-dashed space-y-1.5">

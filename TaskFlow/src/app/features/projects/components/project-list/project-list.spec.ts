@@ -8,6 +8,7 @@ import { By } from '@angular/platform-browser';
 import { ProjectService } from '../../../../core/services/project.service';
 import { Project } from '../../models/project.model';
 import { ProjectCard } from '../project-card/project-card';
+import { ProjectForm } from '../project-form/project-form';
 import { ProjectList } from './project-list';
 
 describe('ProjectList', () => {
@@ -158,5 +159,65 @@ describe('ProjectList', () => {
 
     expect(component.projects().some((p) => p.id === 1)).toBe(false);
     expect(projectService.projects().some((p) => p.id === 1)).toBe(false);
+  });
+
+  it('should open ProjectForm via "Nouveau projet" button and add project via HTTP POST', () => {
+    const newBtn = fixture.debugElement.query(By.css('.new-project-btn'));
+    expect(newBtn).toBeTruthy();
+    newBtn.nativeElement.click();
+    fixture.detectChanges();
+
+    expect(component.showProjectForm()).toBe(true);
+    expect(fixture.debugElement.query(By.directive(ProjectForm))).toBeTruthy();
+
+    component.onProjectFormSubmit({
+      id: 0,
+      name: 'Projet Créé TP6',
+      description: 'Description complète de test',
+      status: 'En attente',
+      startDate: '2026-12-15',
+      budget: 7500,
+      tasks: [],
+    });
+
+    const postReq = httpMock.expectOne('http://localhost:3000/projects');
+    expect(postReq.request.method).toBe('POST');
+    postReq.flush({
+      id: 'ab12',
+      name: 'Projet Créé TP6',
+      description: 'Description complète de test',
+      status: 'En attente',
+      startDate: '2026-12-15',
+      budget: 7500,
+      tasks: [],
+    });
+
+    fixture.detectChanges();
+    expect(component.showProjectForm()).toBe(false);
+    expect(component.projects().length).toBe(3);
+  });
+
+  it('should open ProjectForm prefilled on projectEdit and update via HTTP PATCH', () => {
+    component.onProjectEdit(initialProjects[0]);
+    fixture.detectChanges();
+
+    expect(component.showProjectForm()).toBe(true);
+    expect(component.editingProject()?.id).toBe(1);
+
+    component.onProjectFormSubmit({
+      ...initialProjects[0],
+      name: 'Projet Alpha Édité',
+    });
+
+    const patchReq = httpMock.expectOne('http://localhost:3000/projects/1');
+    expect(patchReq.request.method).toBe('PATCH');
+    patchReq.flush({
+      ...initialProjects[0],
+      name: 'Projet Alpha Édité',
+    });
+
+    fixture.detectChanges();
+    expect(component.showProjectForm()).toBe(false);
+    expect(component.projects().find((p) => p.id === 1)?.name).toBe('Projet Alpha Édité');
   });
 });

@@ -14,6 +14,7 @@
   <app-task-list
     [tasks]="tasks()"
     [showAssignee]="false"
+    [showEditButton]="false"
     (taskStatusChange)="onTaskStatusChange($event)"
     (taskDelete)="onTaskDelete($event)"
   />
